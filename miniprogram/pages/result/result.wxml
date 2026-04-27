@@ -1,0 +1,25 @@
+<view class="result-page">
+  <view wx:if="{{status === 'win'}}" class="result-card win">
+    <view class="result-title">营业成功</view>
+    <view class="result-star">⭐️⭐️⭐️</view>
+    <view class="result-desc">本次获得金币：{{rewardGold}}</view>
+
+    <view class="result-actions">
+      <button class="result-btn primary" bindtap="onNextLevel">下一关</button>
+      <button class="result-btn warn" bindtap="onDoubleReward">双倍奖励</button>
+      <button class="result-btn plain" bindtap="onBackHome">返回首页</button>
+    </view>
+  </view>
+
+  <view wx:elif="{{status === 'fail'}}" class="result-card fail">
+    <view class="result-title">调配台满了</view>
+    <view class="result-desc">失败原因：{{reason}}</view>
+
+    <view class="result-actions">
+      <button class="result-btn warn" bindtap="onRevive">看广告复活</button>
+      <button class="result-btn primary" bindtap="onUseProp">使用道具</button>
+      <button class="result-btn primary" bindtap="onRetry">重新挑战</button>
+      <button class="result-btn plain" bindtap="onBackHome">返回首页</button>
+    </view>
+  </view>
+</view>

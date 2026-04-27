@@ -1,0 +1,347 @@
+page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fff8ef 0%, #ffe8cc 100%);
+}
+
+.home-page {
+  min-height: 100vh;
+  padding: 28rpx 24rpx 40rpx;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.bg-decoration {
+  position: absolute;
+  pointer-events: none;
+}
+
+.bg-circle {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.bg-circle-1 {
+  width: 300rpx;
+  height: 300rpx;
+  top: -80rpx;
+  right: -80rpx;
+}
+
+.bg-circle-2 {
+  width: 220rpx;
+  height: 220rpx;
+  left: -60rpx;
+  bottom: 220rpx;
+}
+
+.bg-wave {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 260rpx;
+  background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.45));
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 34rpx;
+  position: relative;
+  z-index: 2;
+}
+
+.logo-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.logo-badge {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(180deg, #ffca7a, #ff9f43);
+  color: #fff;
+  font-size: 42rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 24rpx rgba(255, 159, 67, 0.3);
+}
+
+.logo-text-group {
+  margin-left: 18rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-title {
+  font-size: 38rpx;
+  font-weight: 800;
+  color: #7b4a20;
+}
+
+.logo-subtitle {
+  font-size: 22rpx;
+  color: #b47a42;
+  margin-top: 4rpx;
+}
+
+.currency-wrap {
+  display: flex;
+  gap: 14rpx;
+}
+
+.currency-item {
+  min-width: 120rpx;
+  height: 64rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255,255,255,0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 20rpx rgba(180, 124, 72, 0.12);
+}
+
+.currency-icon {
+  font-size: 26rpx;
+  margin-right: 8rpx;
+}
+
+.currency-value {
+  font-size: 26rpx;
+  color: #7f4f24;
+  font-weight: 700;
+}
+
+.hero-section {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-card {
+  position: relative;
+  height: 360rpx;
+  border-radius: 36rpx;
+  background: linear-gradient(135deg, #fff8f0, #ffe4bb);
+  box-shadow: 0 16rpx 36rpx rgba(193, 133, 78, 0.16);
+  padding: 28rpx;
+  overflow: hidden;
+}
+
+.float-card {
+  animation: floating 2.6s ease-in-out infinite;
+}
+
+@keyframes floating {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10rpx); }
+}
+
+.cup {
+  position: absolute;
+  bottom: 60rpx;
+  width: 86rpx;
+  height: 120rpx;
+  border-radius: 0 0 22rpx 22rpx;
+  background: linear-gradient(180deg, #ffe4c8, #d89a5d);
+  box-shadow: inset 0 0 0 4rpx rgba(255,255,255,0.35);
+}
+
+.cup::before {
+  content: '';
+  position: absolute;
+  top: -20rpx;
+  left: 24rpx;
+  width: 8rpx;
+  height: 40rpx;
+  background: #6f4a2b;
+  border-radius: 999rpx;
+}
+
+.cup-left { left: 80rpx; transform: rotate(-8deg); }
+.cup-center { left: 220rpx; height: 136rpx; width: 96rpx; }
+.cup-right { left: 380rpx; transform: rotate(8deg); }
+
+.hero-glow {
+  position: absolute;
+  width: 260rpx;
+  height: 260rpx;
+  border-radius: 50%;
+  right: 60rpx;
+  top: 20rpx;
+  background: radial-gradient(circle, rgba(255,255,255,0.8), rgba(255,255,255,0));
+}
+
+.hero-title {
+  position: absolute;
+  left: 28rpx;
+  top: 34rpx;
+  font-size: 42rpx;
+  font-weight: 800;
+  color: #6f421d;
+  z-index: 2;
+}
+
+.hero-desc {
+  position: absolute;
+  left: 28rpx;
+  top: 98rpx;
+  font-size: 24rpx;
+  color: #a46d37;
+  z-index: 2;
+}
+
+.main-action {
+  margin-top: 28rpx;
+  position: relative;
+  z-index: 2;
+}
+
+.start-btn {
+  width: 100%;
+  height: 98rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, #ffbf69, #ff9f43);
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 800;
+  line-height: 98rpx;
+  box-shadow: 0 16rpx 28rpx rgba(255, 159, 67, 0.28);
+  border: none;
+}
+
+.pulse-btn {
+  animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+.panel {
+  margin-top: 24rpx;
+  background: rgba(255,255,255,0.9);
+  border-radius: 30rpx;
+  padding: 24rpx;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 12rpx 28rpx rgba(191, 132, 76, 0.12);
+}
+
+.panel-title {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #7b4a20;
+  margin-bottom: 18rpx;
+}
+
+.mode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.mode-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, #fff8ef, #ffe9cc);
+}
+
+.mode-card.active:active {
+  transform: scale(0.98);
+}
+
+.mode-card.disabled {
+  opacity: 0.65;
+}
+
+.mode-icon {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 22rpx;
+  background: rgba(255,255,255,0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+}
+
+.mode-info {
+  margin-left: 18rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.mode-name {
+  font-size: 30rpx;
+  color: #6f421d;
+  font-weight: 700;
+}
+
+.mode-desc {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #aa7542;
+}
+
+.coming-tag {
+  position: absolute;
+  right: 22rpx;
+  top: 22rpx;
+  font-size: 20rpx;
+  color: #fff;
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: #c9b19b;
+}
+
+.entry-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16rpx;
+}
+
+.entry-item {
+  height: 148rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(180deg, #fffaf5, #ffeed9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.entry-item:active {
+  transform: scale(0.97);
+}
+
+.entry-icon {
+  font-size: 34rpx;
+  margin-bottom: 10rpx;
+}
+
+.entry-text {
+  font-size: 22rpx;
+  color: #885527;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 120rpx;
+  transform: translateX(-50%);
+  background: rgba(74, 46, 22, 0.9);
+  color: #fff;
+  padding: 18rpx 28rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  z-index: 999;
+}

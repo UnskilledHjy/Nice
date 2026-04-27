@@ -1,0 +1,119 @@
+<view class="game-page">
+  <view class="top-area">
+    <view class="top-row">
+      <view class="left-group">
+        <view class="icon-btn" bindtap="onBack">‹</view>
+        <view class="level-box">{{mode === 'daily' ? '每日挑战' : '第 ' + level + ' 关'}}</view>
+      </view>
+
+      <view class="right-group">
+        <view class="timer-box">{{timeText}}</view>
+        <view class="currency-box">金币 {{gold}}</view>
+        <view class="icon-btn" bindtap="onPause">Ⅱ</view>
+      </view>
+    </view>
+
+    <view class="order-panel">
+      <view class="order-title-row">
+        <text class="order-title">顾客订单</text>
+        <text class="order-progress">{{completedCount}} / {{targetCount}}</text>
+      </view>
+
+      <view wx:if="{{currentCustomer}}" class="customer-card">
+        <view class="customer-avatar">{{currentCustomer.name}}</view>
+        <view class="customer-info">
+          <view class="drink-name">{{currentCustomer.drinkName}}</view>
+          <view class="requirement-list">
+            <block wx:for="{{currentCustomer.requirements}}" wx:key="type">
+              <view class="requirement-chip {{item.progress >= item.count ? 'done' : ''}}">
+                <text class="requirement-icon">{{item.icon}}</text>
+                <text class="requirement-text">{{item.label}} {{item.progressText}}</text>
+              </view>
+            </block>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="center-area {{boardStateClass}}">
+    <view class="layer-board">
+      <view class="layer-row">
+        <block wx:for="{{ingredients}}" wx:key="id">
+          <view
+            class="ingredient-tile {{item.layerClass}} {{item.active ? 'active' : ''}} {{item.blocked ? 'blocked' : ''}} {{item.removed ? 'hidden' : ''}} {{item.clicking ? 'clicking' : ''}}"
+            style="{{item.tileStyle}}"
+            bindtap="onClickIngredient"
+            data-id="{{item.id}}"
+          >
+            <view class="{{item.pieceClass}}">
+              <text class="ingredient-icon">{{item.icon}}</text>
+            </view>
+            <text class="ingredient-label">{{item.label}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view wx:if="{{comboBannerText}}" class="combo-banner">{{comboBannerText}}</view>
+  </view>
+
+  <view class="bottom-area">
+    <view class="tray-panel">
+      <view class="tray-title-row">
+        <text class="tray-title">备料卡槽</text>
+        <text class="tray-warning">{{trayWarningText}}</text>
+      </view>
+
+      <view class="tray-slots">
+        <block wx:for="{{tray}}" wx:key="index">
+          <view class="tray-slot {{item ? 'filled' : ''}} {{trayStatusClass}}">
+            <view wx:if="{{item}}" class="tray-piece ingredient-piece {{item.shapeClass}}">
+              <text class="slot-icon">{{item.icon}}</text>
+            </view>
+            <text wx:else class="slot-empty">+</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="prop-panel">
+      <view class="prop-title">道具</view>
+      <view class="prop-list">
+        <view class="prop-btn" bindtap="onUseProp" data-type="seal">
+          <text class="prop-icon">封</text>
+          <text class="prop-text">清空卡槽</text>
+        </view>
+        <view class="prop-btn" bindtap="onUseProp" data-type="hint">
+          <text class="prop-icon">?</text>
+          <text class="prop-text">订单提示</text>
+        </view>
+        <view class="prop-btn" bindtap="onUseProp" data-type="stash">
+          <text class="prop-icon">藏</text>
+          <text class="prop-text">冷藏暂存</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{guide.show}}" class="mask" bindtap="hideGuide"></view>
+  <view wx:if="{{guide.show}}" class="popup">
+    <view class="popup-title">引导提示</view>
+    <view class="popup-desc">{{guide.text}}</view>
+    <view class="popup-actions">
+      <view class="popup-btn primary" bindtap="hideGuide">知道了</view>
+    </view>
+  </view>
+
+  <view wx:if="{{showPauseDialog}}" class="mask" bindtap="closePauseDialog"></view>
+  <view wx:if="{{showPauseDialog}}" class="popup">
+    <view class="popup-title">游戏暂停</view>
+    <view class="popup-desc">顾客还在等奶茶，准备继续营业吗？</view>
+    <view class="popup-actions">
+      <view class="popup-btn secondary" bindtap="quitGame">返回首页</view>
+      <view class="popup-btn primary" bindtap="continueGame">继续游戏</view>
+    </view>
+  </view>
+
+  <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
+</view>
