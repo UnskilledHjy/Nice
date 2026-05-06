@@ -7,22 +7,32 @@
       </view>
 
       <view class="right-group">
-        <view class="timer-box">{{timeText}}</view>
+        <view class="timer-box {{timerClass}}">{{timeText}}</view>
         <view class="currency-box">金币 {{gold}}</view>
         <view class="icon-btn" bindtap="onPause">Ⅱ</view>
       </view>
     </view>
 
     <view class="order-panel">
+      <view class="level-objective">
+        <text class="level-type">{{levelType}}</text>
+        <text class="level-target">{{target}}</text>
+      </view>
+
       <view class="order-title-row">
-        <text class="order-title">顾客订单</text>
-        <text class="order-progress">{{completedCount}} / {{targetCount}}</text>
+        <text class="order-title">当前顾客订单</text>
+        <text class="order-progress">已完成 {{completedCount}} / {{targetCount}}</text>
       </view>
 
       <view wx:if="{{currentCustomer}}" class="customer-card">
         <view class="customer-avatar">{{currentCustomer.name}}</view>
         <view class="customer-info">
           <view class="drink-name">{{currentCustomer.drinkName}}</view>
+          <view class="customer-meta">
+            <text>售价 {{currentCustomer.basePrice}}</text>
+            <text class="{{currentCustomer.patienceClass}}">耐心 {{currentCustomer.patienceText}}</text>
+            <text>服务连击 x{{serviceStreak}}</text>
+          </view>
           <view class="requirement-list">
             <block wx:for="{{currentCustomer.requirements}}" wx:key="type">
               <view class="requirement-chip {{item.progress >= item.count ? 'done' : ''}}">
@@ -33,6 +43,12 @@
           </view>
         </view>
       </view>
+
+      <view wx:if="{{nextCustomer}}" class="next-customer">
+        下一位：{{nextCustomer.name}} · {{nextCustomer.drinkName}}
+      </view>
+
+      <view wx:if="{{lastRewardText}}" class="last-reward">{{lastRewardText}}</view>
     </view>
   </view>
 
@@ -41,7 +57,7 @@
       <view class="layer-row">
         <block wx:for="{{ingredients}}" wx:key="id">
           <view
-            class="ingredient-tile {{item.layerClass}} {{item.active ? 'active' : ''}} {{item.blocked ? 'blocked' : ''}} {{item.removed ? 'hidden' : ''}} {{item.clicking ? 'clicking' : ''}}"
+            class="ingredient-tile {{item.layerClass}} {{item.active ? 'active' : ''}} {{item.hinted ? 'hinted' : ''}} {{item.blocked ? 'blocked' : ''}} {{item.removed ? 'hidden' : ''}} {{item.clicking ? 'clicking' : ''}}"
             style="{{item.tileStyle}}"
             bindtap="onClickIngredient"
             data-id="{{item.id}}"
@@ -56,6 +72,24 @@
     </view>
 
     <view wx:if="{{comboBannerText}}" class="combo-banner">{{comboBannerText}}</view>
+
+    <view class="cold-storage-panel">
+      <view class="cold-title">冰柜</view>
+      <view class="cold-slots">
+        <block wx:for="{{coldStorageSlots}}" wx:key="index">
+          <view
+            class="cold-slot {{item ? 'filled' : ''}}"
+            bindtap="onUseColdStoredItem"
+            data-index="{{index}}"
+          >
+            <view wx:if="{{item}}" class="tray-piece ingredient-piece {{item.shapeClass}}">
+              <text class="slot-icon">{{item.icon}}</text>
+            </view>
+            <text wx:else class="slot-empty">+</text>
+          </view>
+        </block>
+      </view>
+    </view>
   </view>
 
   <view class="bottom-area">
@@ -78,19 +112,13 @@
     </view>
 
     <view class="prop-panel">
-      <view class="prop-title">道具</view>
+      <view class="prop-title">金币道具</view>
       <view class="prop-list">
-        <view class="prop-btn" bindtap="onUseProp" data-type="seal">
-          <text class="prop-icon">封</text>
-          <text class="prop-text">清空卡槽</text>
-        </view>
-        <view class="prop-btn" bindtap="onUseProp" data-type="hint">
-          <text class="prop-icon">?</text>
-          <text class="prop-text">订单提示</text>
-        </view>
-        <view class="prop-btn" bindtap="onUseProp" data-type="stash">
-          <text class="prop-icon">藏</text>
-          <text class="prop-text">冷藏暂存</text>
+        <view wx:for="{{boosters}}" wx:key="id" class="prop-btn" bindtap="onUseProp" data-type="{{item.id}}">
+          <text class="prop-icon">{{item.shortName}}</text>
+          <text wx:if="{{item.id === 'seal'}}" class="prop-text">{{sealUsed ? '已用' : '1次'}}</text>
+          <text wx:elif="{{item.id === 'stash'}}" class="prop-text">{{coldStorage.length}}/{{coldStorageCapacity}}</text>
+          <text wx:else class="prop-text">{{item.cost}} 金币</text>
         </view>
       </view>
     </view>

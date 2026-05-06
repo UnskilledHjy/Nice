@@ -29,8 +29,10 @@ page {
 
 .result-star {
   text-align: center;
-  font-size: 42rpx;
+  font-size: 48rpx;
   margin: 20rpx 0;
+  color: #ffb347;
+  letter-spacing: 0;
 }
 
 .result-desc {
@@ -38,6 +40,56 @@ page {
   font-size: 28rpx;
   color: #9a6735;
   margin-bottom: 28rpx;
+}
+
+.unlock-box {
+  margin-bottom: 24rpx;
+  padding: 18rpx;
+  border-radius: 22rpx;
+  background: #e9f7ef;
+  text-align: center;
+}
+
+.unlock-title {
+  font-size: 24rpx;
+  color: #3c8958;
+  font-weight: 800;
+  margin-bottom: 8rpx;
+}
+
+.unlock-item {
+  font-size: 26rpx;
+  color: #2f7347;
+  font-weight: 700;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+  margin-bottom: 28rpx;
+}
+
+.stat-item {
+  min-height: 112rpx;
+  border-radius: 24rpx;
+  background: #fff4e6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-value {
+  font-size: 34rpx;
+  color: #74451d;
+  font-weight: 800;
+}
+
+.stat-label {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #9a6735;
 }
 
 .result-actions {

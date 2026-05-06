@@ -1,3 +1,7 @@
+const {
+  getAvailableRecipes
+} = require('./recipes')
+
 const TRAY_SIZE = 7
 
 const INGREDIENT_META = {
@@ -14,60 +18,6 @@ const INGREDIENT_TYPES = Object.keys(INGREDIENT_META)
 const PILE_PATTERNS = ['cross', 'diamond', 'islands', 'stairs']
 const LEVEL_TYPES = ['\u723d\u5173', '\u601d\u8003\u5173', '\u538b\u529b\u5173', '\u5956\u52b1\u5173']
 const CUSTOMER_NAMES = ['\u5c0f\u6797', '\u963f\u5b81', '\u5c0f\u8bb8', '\u963f\u742a', '\u5c0f\u7f8e', '\u8001\u5468']
-const ORDER_RECIPES = [
-  {
-    id: 'pearl_milk_tea',
-    name: '\u73cd\u73e0\u5976\u8336',
-    requirements: [
-      { type: 'tea', count: 1 },
-      { type: 'milk', count: 1 },
-      { type: 'pearl', count: 1 }
-    ]
-  },
-  {
-    id: 'pearl_milk_tea_half_sugar_ice',
-    name: '\u73cd\u73e0\u5976\u8336 \u52a0\u51b0 \u534a\u7cd6',
-    requirements: [
-      { type: 'tea', count: 1 },
-      { type: 'milk', count: 1 },
-      { type: 'pearl', count: 2 },
-      { type: 'ice', count: 1 },
-      { type: 'sugar', count: 2 }
-    ]
-  },
-  {
-    id: 'pudding_milk_tea',
-    name: '\u5e03\u4e01\u5976\u8336',
-    requirements: [
-      { type: 'tea', count: 1 },
-      { type: 'milk', count: 1 },
-      { type: 'pudding', count: 1 },
-      { type: 'sugar', count: 1 }
-    ]
-  },
-  {
-    id: 'coconut_milk_tea_less_sugar',
-    name: '\u6930\u679c\u5976\u8336 \u5c11\u7cd6',
-    requirements: [
-      { type: 'tea', count: 1 },
-      { type: 'milk', count: 1 },
-      { type: 'coconut', count: 2 },
-      { type: 'sugar', count: 1 }
-    ]
-  },
-  {
-    id: 'iced_double_topping',
-    name: '\u53cc\u6599\u51b0\u5976\u8336',
-    requirements: [
-      { type: 'tea', count: 1 },
-      { type: 'milk', count: 1 },
-      { type: 'pearl', count: 1 },
-      { type: 'pudding', count: 1 },
-      { type: 'ice', count: 2 }
-    ]
-  }
-]
-
 function createIngredient(type, index, position) {
   return {
     id: index + 1,
@@ -97,10 +47,11 @@ function createFlatPositions(count) {
   }))
 }
 
-function createLevelData(level) {
+function createLevelData(level, recipeState) {
   if (Number(level) === 1) {
-    const customers = createCustomersForLevel(1)
-    const ingredients = toIngredients(buildIngredientTypesForOrders(customers, 1), createFlatPositions(15))
+    const customers = createCustomersForLevel(1, recipeState)
+    const ingredientTypes = ensureRequiredIngredientCounts(buildIngredientTypesForOrders(customers, 1), customers)
+    const ingredients = toIngredients(ingredientTypes, createFlatPositions(ingredientTypes.length))
     return attachLevelMeta({
       level: 1,
       levelType: '\u6559\u5b66\u5173',
@@ -116,8 +67,8 @@ function createLevelData(level) {
 
   if (Number(level) === 2) {
     const layoutPattern = getPilePatternName(2)
-    const customers = createCustomersForLevel(2)
-    const ingredientTypes = buildIngredientTypesForOrders(customers, 2)
+    const customers = createCustomersForLevel(2, recipeState)
+    const ingredientTypes = ensureRequiredIngredientCounts(buildIngredientTypesForOrders(customers, 2), customers)
     const ingredients = markBlockedIngredients(toIngredients(
       ingredientTypes,
       createStackedPositions(ingredientTypes.length, 2, 2)
@@ -137,12 +88,12 @@ function createLevelData(level) {
     })
   }
 
-  return createProgressiveLevel(Number(level))
+  return createProgressiveLevel(Number(level), recipeState)
 }
 
-function createProgressiveLevel(level) {
+function createProgressiveLevel(level, recipeState) {
   const safeLevel = Number.isFinite(level) && level > 0 ? Math.floor(level) : 3
-  const customers = createCustomersForLevel(safeLevel)
+  const customers = createCustomersForLevel(safeLevel, recipeState)
   const targetCount = customers.length
   const typeCount = Math.min(INGREDIENT_TYPES.length, 3 + Math.floor(safeLevel / 2))
   const layerCount = Math.min(4, 2 + Math.floor(safeLevel / 3))
@@ -152,7 +103,10 @@ function createProgressiveLevel(level) {
   const distractors = Array.from({ length: distractorCount }, (_, index) => {
     return pool[(targetCount + index) % pool.length]
   })
-  const arrangedTypes = spreadTypes([...guaranteedMatches, ...distractors], safeLevel)
+  const arrangedTypes = ensureRequiredIngredientCounts(
+    spreadTypes([...guaranteedMatches, ...distractors], safeLevel),
+    customers
+  )
   const layoutPattern = getPilePatternName(safeLevel)
   const ingredients = markBlockedIngredients(toIngredients(
     arrangedTypes,
@@ -173,15 +127,18 @@ function createProgressiveLevel(level) {
   })
 }
 
-function createCustomersForLevel(level) {
+function createCustomersForLevel(level, recipeState) {
   const count = getCustomerCount(level)
+  const recipes = getAvailableRecipes(recipeState, level)
   return Array.from({ length: count }, (_, index) => {
-    const recipe = getRecipeForLevel(level, index)
+    const recipe = getRecipeForLevel(level, index, recipes)
     return {
       id: `${level}-${index + 1}`,
       name: CUSTOMER_NAMES[(level + index) % CUSTOMER_NAMES.length],
       drinkName: recipe.name,
       recipeId: recipe.id,
+      basePrice: recipe.basePrice,
+      patienceLimit: calculateCustomerPatience(recipe, level, index),
       requirements: recipe.requirements.map(requirement => ({
         ...requirement,
         progress: 0,
@@ -193,6 +150,12 @@ function createCustomersForLevel(level) {
   })
 }
 
+function calculateCustomerPatience(recipe, level, customerIndex) {
+  const levelPressure = Math.max(0, Number(level || 1) - 1) * 2
+  const queueGrace = Math.min(6, Number(customerIndex || 0) * 2)
+  return Math.max(30, recipe.patienceLimit - levelPressure + queueGrace)
+}
+
 function getCustomerCount(level) {
   if (level <= 1) return 1
   if (level === 2) return 2
@@ -200,17 +163,9 @@ function getCustomerCount(level) {
   return Math.min(5, 3 + Math.floor((level - 3) / 2))
 }
 
-function getRecipeForLevel(level, customerIndex) {
-  if (level <= 1) return ORDER_RECIPES[0]
-  if (level === 2) {
-    return customerIndex % 2 === 0 ? ORDER_RECIPES[0] : ORDER_RECIPES[2]
-  }
-  if (level === 3) {
-    const recipeIndexes = [0, 2, 3]
-    return ORDER_RECIPES[recipeIndexes[customerIndex % recipeIndexes.length]]
-  }
-  const availableCount = Math.min(ORDER_RECIPES.length, 2 + Math.floor(level / 2))
-  return ORDER_RECIPES[(level + customerIndex - 1) % availableCount]
+function getRecipeForLevel(level, customerIndex, recipes) {
+  if (level <= 1) return recipes[0]
+  return recipes[(level + customerIndex - 1) % recipes.length]
 }
 
 function buildIngredientTypesForOrders(customers, level) {
@@ -231,6 +186,30 @@ function buildIngredientTypesForOrders(customers, level) {
   }
 
   return spreadTypes([...required, ...extras], level)
+}
+
+function ensureRequiredIngredientCounts(types, customers) {
+  const result = [...types]
+  const counts = {}
+  result.forEach(type => {
+    counts[type] = (counts[type] || 0) + 1
+  })
+
+  const requiredPieces = {}
+  customers.forEach(customer => {
+    customer.requirements.forEach(requirement => {
+      requiredPieces[requirement.type] = (requiredPieces[requirement.type] || 0) + requirement.count * 3
+    })
+  })
+
+  Object.entries(requiredPieces).forEach(([type, requiredCount]) => {
+    while ((counts[type] || 0) < requiredCount) {
+      result.push(type)
+      counts[type] = (counts[type] || 0) + 1
+    }
+  })
+
+  return result
 }
 
 function attachLevelMeta(data) {

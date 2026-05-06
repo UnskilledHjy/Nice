@@ -1,19 +1,48 @@
+const {
+  unlockRecipesForLevel
+} = require('../../utils/recipes')
+
 Page({
   data: {
     status: 'win',
     level: 1,
     rewardGold: 0,
     reason: '卡槽满了',
-    star: 3
+    star: 3,
+    starText: '★★★',
+    served: 0,
+    bestCombo: 0,
+    unlockedRecipes: []
   },
 
   onLoad(options) {
+    const star = Number(options.star || 0)
+    const safeStar = Math.max(0, Math.min(3, star))
+
+    const level = Number(options.level || 1)
+    const unlockedRecipes = this.unlockNextLevelRecipes(options.status || 'win', level)
+
     this.setData({
       status: options.status || 'win',
-      level: Number(options.level || 1),
+      level,
       rewardGold: Number(options.gold || 0),
-      reason: options.reason ? decodeURIComponent(options.reason) : '操作失误'
+      reason: options.reason ? decodeURIComponent(options.reason) : '操作失误',
+      star: safeStar,
+      starText: `${'★'.repeat(safeStar)}${'☆'.repeat(3 - safeStar)}`,
+      served: Number(options.served || 0),
+      bestCombo: Number(options.bestCombo || 0),
+      unlockedRecipes
     })
+  },
+
+  unlockNextLevelRecipes(status, level) {
+    if (status !== 'win') return []
+
+    const app = getApp()
+    const result = unlockRecipesForLevel(app.globalData.recipes, level + 1)
+    app.globalData.recipes = result.recipeState
+
+    return result.unlocked.map(recipe => recipe.name)
   },
 
   onNextLevel() {

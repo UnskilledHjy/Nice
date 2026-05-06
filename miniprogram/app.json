@@ -2,6 +2,7 @@
   "pages": [
     "pages/home/home",
     "pages/game/game",
+    "pages/shop/shop",
     "pages/result/result"
   ],
   "window": {

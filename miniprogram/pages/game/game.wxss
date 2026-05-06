@@ -59,6 +59,33 @@ view, text, button {
   font-size: 28rpx;
 }
 
+.timer-box {
+  min-width: 116rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 18rpx;
+  background: #e9f7ef;
+  color: #2f8752;
+  font-size: 28rpx;
+  font-weight: 800;
+  text-align: center;
+}
+
+.timer-box.warn {
+  background: #fff1d2;
+  color: #c57315;
+}
+
+.timer-box.danger {
+  background: #ffe1df;
+  color: #d84235;
+  animation: timerPulse 0.7s infinite;
+}
+
+@keyframes timerPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
 .currency-box {
   min-width: 140rpx;
   padding: 12rpx 20rpx;
@@ -80,10 +107,43 @@ view, text, button {
   border: 2rpx solid rgba(235, 191, 145, 0.5);
 }
 
+.level-objective {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 14rpx;
+}
+
+.level-type {
+  flex-shrink: 0;
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  background: #ffe3b8;
+  color: #8e551e;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.level-target {
+  flex: 1;
+  text-align: right;
+  font-size: 24rpx;
+  color: #6d4320;
+  font-weight: 700;
+}
+
+.order-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
 .order-title {
   font-size: 24rpx;
   color: #ad7740;
-  margin-bottom: 10rpx;
+  font-weight: 700;
 }
 
 .order-target {
@@ -101,6 +161,109 @@ view, text, button {
 .order-progress {
   font-size: 24rpx;
   color: #a26e35;
+}
+
+.customer-card {
+  display: flex;
+  align-items: stretch;
+  gap: 16rpx;
+  padding: 16rpx;
+  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.customer-avatar {
+  width: 92rpx;
+  min-height: 92rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(180deg, #ffcf86, #f59c42);
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8rpx;
+}
+
+.customer-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.drink-name {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #6d4320;
+  margin-bottom: 8rpx;
+}
+
+.customer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 12rpx;
+  font-size: 21rpx;
+  color: #9a6735;
+}
+
+.customer-meta .warn {
+  color: #c57315;
+  font-weight: 700;
+}
+
+.customer-meta .danger {
+  color: #d84235;
+  font-weight: 800;
+}
+
+.requirement-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.requirement-chip {
+  min-height: 48rpx;
+  padding: 8rpx 12rpx;
+  border-radius: 999rpx;
+  background: #fff0dc;
+  color: #8a5a2b;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: 22rpx;
+}
+
+.requirement-chip.done {
+  background: #e1f6e8;
+  color: #3c8958;
+}
+
+.requirement-icon {
+  font-size: 24rpx;
+}
+
+.requirement-text {
+  font-size: 22rpx;
+}
+
+.next-customer {
+  margin-top: 12rpx;
+  padding: 10rpx 14rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 236, 210, 0.75);
+  color: #986435;
+  font-size: 22rpx;
+}
+
+.last-reward {
+  margin-top: 10rpx;
+  text-align: right;
+  color: #3c8958;
+  font-size: 24rpx;
+  font-weight: 800;
 }
 
 /* 中央配料区 */
@@ -160,6 +323,21 @@ view, text, button {
   box-shadow: 0 0 0 6rpx rgba(255, 179, 71, 0.15);
 }
 
+.ingredient-tile.hinted {
+  border: 4rpx solid #34c77b;
+  box-shadow: 0 0 0 8rpx rgba(52, 199, 123, 0.2), 0 12rpx 28rpx rgba(52, 199, 123, 0.25);
+  animation: hintPulse 0.78s ease-in-out infinite;
+}
+
+@keyframes hintPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
 .ingredient-tile.blocked {
   opacity: 0.42;
   filter: grayscale(0.6);
@@ -189,6 +367,67 @@ view, text, button {
   transform: translateX(-50%);
   font-size: 18rpx;
   color: #946135;
+}
+
+.combo-banner {
+  position: absolute;
+  left: 50%;
+  top: 40rpx;
+  transform: translateX(-50%);
+  padding: 14rpx 28rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 159, 67, 0.92);
+  color: #fff;
+  font-size: 34rpx;
+  font-weight: 800;
+  box-shadow: 0 10rpx 24rpx rgba(255, 159, 67, 0.3);
+  z-index: 60;
+}
+
+.cold-storage-panel {
+  position: absolute;
+  left: 18rpx;
+  bottom: 18rpx;
+  min-width: 132rpx;
+  padding: 12rpx;
+  border-radius: 18rpx;
+  background: rgba(232, 247, 255, 0.92);
+  border: 2rpx solid rgba(97, 166, 199, 0.24);
+  z-index: 70;
+}
+
+.cold-title {
+  font-size: 20rpx;
+  color: #40738a;
+  font-weight: 800;
+  margin-bottom: 8rpx;
+}
+
+.cold-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  max-width: 164rpx;
+}
+
+.cold-slot {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 16rpx;
+  background: #f4fcff;
+  border: 2rpx dashed #9bc7da;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cold-slot.filled {
+  border-style: solid;
+  background: #e3f7ff;
+}
+
+.cold-slot.filled:active {
+  transform: scale(0.94);
 }
 
 /* 飞入动画占位 */
@@ -359,7 +598,8 @@ view, text, button {
 }
 
 .prop-icon {
-  font-size: 34rpx;
+  font-size: 24rpx;
+  font-weight: 800;
   margin-bottom: 8rpx;
 }
 

@@ -1,0 +1,68 @@
+<view class="shop-page">
+  <view class="shop-top">
+    <view class="icon-btn" bindtap="onBack">‹</view>
+    <view class="shop-title">道具商店</view>
+    <view class="gold-box">金币 {{gold}}</view>
+  </view>
+
+  <view class="section-title">配方升级</view>
+  <view class="shop-list">
+    <block wx:for="{{recipes}}" wx:key="id">
+      <view class="shop-item {{item.unlocked ? '' : 'locked'}}">
+        <view class="item-main">
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-effect">
+            Lv.{{item.level}} · 售价 {{item.basePrice}} · 耐心 {{item.patienceLimit}} 秒
+          </view>
+          <view wx:if="{{!item.unlocked}}" class="item-owned">第 {{item.unlockAtLevel}} 关解锁</view>
+          <view wx:elif="{{item.level >= 3}}" class="item-owned">已满级</view>
+          <view wx:else class="item-owned">升级后售价和耐心提升</view>
+        </view>
+        <button
+          class="buy-btn"
+          disabled="{{!item.unlocked || item.level >= 3}}"
+          bindtap="onUpgradeRecipe"
+          data-id="{{item.id}}"
+        >
+          {{item.level >= 3 ? '满级' : item.nextUpgradeCost + ' 金币'}}
+        </button>
+      </view>
+    </block>
+  </view>
+
+  <view class="section-title">道具库存</view>
+  <view class="shop-list">
+    <view class="shop-item">
+      <view class="item-main">
+        <view class="item-name">冰柜容量</view>
+        <view class="item-effect">当前 Lv.{{storageInfo.level}} · 可冷藏 {{storageInfo.capacity}} 个材料</view>
+        <view wx:if="{{storageInfo.level >= storageInfo.maxLevel}}" class="item-owned">已满级</view>
+        <view wx:else class="item-owned">升级后每局多冷藏 1 个材料</view>
+      </view>
+      <button
+        class="buy-btn"
+        disabled="{{storageInfo.level >= storageInfo.maxLevel}}"
+        bindtap="onUpgradeStorage"
+      >
+        {{storageInfo.level >= storageInfo.maxLevel ? '满级' : storageInfo.nextUpgradeCost + ' 金币'}}
+      </button>
+    </view>
+  </view>
+
+  <view class="shop-list">
+    <block wx:for="{{boosters}}" wx:key="id">
+      <view class="shop-item">
+        <view class="item-main">
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-effect">{{item.effect}}</view>
+          <view class="item-owned">库存 {{item.owned}}</view>
+        </view>
+        <button class="buy-btn" bindtap="onBuyBooster" data-type="{{item.id}}">
+          {{item.cost}} 金币
+        </button>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
+</view>

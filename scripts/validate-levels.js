@@ -5,6 +5,26 @@ const {
   calculateStarRating,
   createDailyChallengeData
 } = require('../miniprogram/utils/levels')
+const {
+  calculateCustomerReward,
+  calculateStreakMultiplier
+} = require('../miniprogram/utils/economy')
+const {
+  BOOSTER_LIST,
+  canAffordBooster,
+  purchaseBooster
+} = require('../miniprogram/utils/boosters')
+const {
+  createInitialRecipeState,
+  getAvailableRecipes,
+  unlockRecipesForLevel,
+  upgradeRecipe
+} = require('../miniprogram/utils/recipes')
+const {
+  createInitialStorageState,
+  getStorageCapacity,
+  upgradeStorage
+} = require('../miniprogram/utils/storage')
 
 function countAvailableMatches(ingredients) {
   const counts = {}
@@ -87,6 +107,14 @@ for (const level of levels) {
     assert(customer.name, `level ${level} customer should have a display name`)
     assert(customer.drinkName, `level ${level} customer should have a drinkName`)
     assert(
+      Number.isInteger(customer.basePrice) && customer.basePrice > 0,
+      `level ${level} customer ${customer.name} should have a positive basePrice`
+    )
+    assert(
+      Number.isInteger(customer.patienceLimit) && customer.patienceLimit >= 30,
+      `level ${level} customer ${customer.name} should have a usable patienceLimit`
+    )
+    assert(
       Array.isArray(customer.requirements) && customer.requirements.length > 0,
       `level ${level} customer ${customer.name} should have requirements`
     )
@@ -105,15 +133,23 @@ for (const level of levels) {
   })
 
   const availableGroups = {}
+  const positionKeys = new Set()
   data.ingredients.forEach(item => {
     availableGroups[item.type] = (availableGroups[item.type] || 0) + 1
+    const positionKey = `${item.row},${item.col},${item.layer}`
+    assert(
+      !positionKeys.has(positionKey),
+      `level ${level} has overlapping ingredients at row ${item.row}, col ${item.col}, layer ${item.layer}`
+    )
+    positionKeys.add(positionKey)
   })
 
   Object.entries(requiredGroups).forEach(([type, count]) => {
-    const available = Math.floor((availableGroups[type] || 0) / 3)
+    const totalPieces = availableGroups[type] || 0
+    const available = Math.floor(totalPieces / 3)
     assert(
       available >= count,
-      `level ${level} needs ${count} ${type} match groups for orders, but only has ${available}`
+      `level ${level} needs ${count} ${type} match groups for orders, but only has ${totalPieces} pieces`
     )
   })
 }
@@ -192,5 +228,48 @@ assert.strictEqual(dailyA.level, dailyB.level, 'daily challenge should be stable
 assert.strictEqual(dailyA.mode, 'daily', 'daily challenge should expose daily mode')
 assert.strictEqual(dailyA.levelType, '\u6bcf\u65e5\u6311\u6218', 'daily challenge should use daily challenge level type')
 assert(dailyA.targetCount >= 3, 'daily challenge should be meatier than the tutorial')
+
+const sampleCustomer = {
+  basePrice: 100,
+  patienceLeft: 30,
+  patienceLimit: 60
+}
+const firstReward = calculateCustomerReward(sampleCustomer, 1)
+const streakReward = calculateCustomerReward(sampleCustomer, 3)
+assert(firstReward.total > sampleCustomer.basePrice, 'customer reward should include a time bonus')
+assert(streakReward.total > firstReward.total, 'service streak should increase customer reward')
+assert.strictEqual(calculateStreakMultiplier(4), 2, 'long service streak should cap at x2')
+
+assert(BOOSTER_LIST.length >= 4, 'booster list should expose core purchasable helper items')
+assert(canAffordBooster(160, 'seal'), 'player with enough gold should afford seal booster')
+assert(!canAffordBooster(10, 'seal'), 'player with too little gold should not afford seal booster')
+assert.strictEqual(purchaseBooster(160, 'seal').gold, 0, 'purchasing booster should deduct gold')
+
+const initialRecipes = createInitialRecipeState()
+assert.strictEqual(
+  getAvailableRecipes(initialRecipes, 1).length,
+  1,
+  'new players should start with only the starter recipe'
+)
+
+const unlockedForLevel2 = unlockRecipesForLevel(initialRecipes, 2)
+assert(
+  unlockedForLevel2.unlocked.some(recipe => recipe.id === 'pudding_milk_tea'),
+  'clearing level 1 should unlock the level 2 pudding recipe'
+)
+
+const upgradedRecipeResult = upgradeRecipe(unlockedForLevel2.recipeState, 999, 'pudding_milk_tea')
+assert(upgradedRecipeResult.ok, 'unlocked recipes should be upgradeable with enough gold')
+assert(
+  upgradedRecipeResult.recipe.basePrice > 100 &&
+    upgradedRecipeResult.recipe.patienceLimit > 60,
+  'recipe upgrades should improve price and patience'
+)
+
+const initialStorage = createInitialStorageState()
+assert.strictEqual(getStorageCapacity(initialStorage), 1, 'cold storage should start with 1 slot')
+const upgradedStorage = upgradeStorage(initialStorage, 300)
+assert(upgradedStorage.ok, 'cold storage should upgrade with enough gold')
+assert.strictEqual(getStorageCapacity(upgradedStorage.storageState), 2, 'cold storage level 2 should have 2 slots')
 
 console.log('OK level match availability, stack diversity, and retention systems')

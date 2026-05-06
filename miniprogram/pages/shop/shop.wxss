@@ -1,0 +1,133 @@
+page {
+  min-height: 100vh;
+  background: #fff8ef;
+  color: #5a3b1e;
+}
+
+.shop-page {
+  min-height: 100vh;
+  padding: 24rpx;
+  box-sizing: border-box;
+}
+
+.shop-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.icon-btn {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 20rpx;
+  background: #fff0dc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+  color: #7a4a22;
+}
+
+.shop-title {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #6d4320;
+}
+
+.gold-box {
+  min-width: 160rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 18rpx;
+  background: #fff6dc;
+  color: #8f5f1a;
+  font-size: 24rpx;
+  font-weight: 700;
+  text-align: center;
+}
+
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+  margin-bottom: 28rpx;
+}
+
+.section-title {
+  margin: 28rpx 0 14rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #6d4320;
+}
+
+.shop-item {
+  min-height: 156rpx;
+  padding: 22rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2rpx solid rgba(235, 191, 145, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.shop-item.locked {
+  opacity: 0.62;
+}
+
+.item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-name {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #6d4320;
+}
+
+.item-effect {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #9a6735;
+  line-height: 1.35;
+}
+
+.item-owned {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #3c8958;
+  font-weight: 700;
+}
+
+.buy-btn {
+  width: 168rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  border-radius: 18rpx;
+  background: #ffb347;
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 700;
+  padding: 0;
+  border: none;
+}
+
+.buy-btn[disabled] {
+  background: #c9b19b;
+  color: #fff;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 120rpx;
+  transform: translateX(-50%);
+  background: rgba(72, 43, 16, 0.88);
+  color: #fff;
+  padding: 18rpx 28rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  z-index: 999;
+}

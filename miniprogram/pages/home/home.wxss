@@ -259,6 +259,15 @@ page {
   transform: scale(0.98);
 }
 
+.mode-card.daily {
+  background: linear-gradient(180deg, #f4fff7, #d9f6e2);
+  border: 2rpx solid rgba(75, 174, 112, 0.18);
+}
+
+.mode-card.daily:active {
+  transform: scale(0.98);
+}
+
 .mode-card.disabled {
   opacity: 0.65;
 }
@@ -301,6 +310,10 @@ page {
   padding: 6rpx 14rpx;
   border-radius: 999rpx;
   background: #c9b19b;
+}
+
+.daily-tag {
+  background: #4bae70;
 }
 
 .entry-grid {

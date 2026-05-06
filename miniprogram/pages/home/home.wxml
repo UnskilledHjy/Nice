@@ -55,6 +55,15 @@
         </view>
       </view>
 
+      <view class="mode-card daily" bindtap="goDailyChallenge">
+        <view class="mode-icon">📅</view>
+        <view class="mode-info">
+          <text class="mode-name">每日挑战</text>
+          <text class="mode-desc">每天一张新订单，冲击高星通关</text>
+        </view>
+        <text class="coming-tag daily-tag">今日</text>
+      </view>
+
       <view class="mode-card disabled" bindtap="showComingSoon" data-name="挑战模式">
         <view class="mode-icon">⏱️</view>
         <view class="mode-info">
@@ -75,9 +84,9 @@
         <text class="entry-text">设置</text>
       </view>
 
-      <view class="entry-item" bindtap="showComingSoon" data-name="签到">
-        <view class="entry-icon">📅</view>
-        <text class="entry-text">签到</text>
+      <view class="entry-item" bindtap="goShop">
+        <view class="entry-icon">🛒</view>
+        <text class="entry-text">商店</text>
       </view>
 
       <view class="entry-item" bindtap="showComingSoon" data-name="排行榜">

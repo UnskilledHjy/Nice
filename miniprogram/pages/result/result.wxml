@@ -1,8 +1,24 @@
 <view class="result-page">
   <view wx:if="{{status === 'win'}}" class="result-card win">
     <view class="result-title">营业成功</view>
-    <view class="result-star">⭐️⭐️⭐️</view>
+    <view class="result-star">{{starText}}</view>
     <view class="result-desc">本次获得金币：{{rewardGold}}</view>
+    <view wx:if="{{unlockedRecipes.length}}" class="unlock-box">
+      <view class="unlock-title">新配方解锁</view>
+      <block wx:for="{{unlockedRecipes}}" wx:key="index">
+        <view class="unlock-item">{{item}}</view>
+      </block>
+    </view>
+    <view class="result-stats">
+      <view class="stat-item">
+        <text class="stat-value">{{served}}</text>
+        <text class="stat-label">服务顾客</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">x{{bestCombo}}</text>
+        <text class="stat-label">最佳连击</text>
+      </view>
+    </view>
 
     <view class="result-actions">
       <button class="result-btn primary" bindtap="onNextLevel">下一关</button>
@@ -12,8 +28,18 @@
   </view>
 
   <view wx:elif="{{status === 'fail'}}" class="result-card fail">
-    <view class="result-title">调配台满了</view>
+    <view class="result-title">营业失败</view>
     <view class="result-desc">失败原因：{{reason}}</view>
+    <view class="result-stats">
+      <view class="stat-item">
+        <text class="stat-value">{{served}}</text>
+        <text class="stat-label">已服务顾客</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">x{{bestCombo}}</text>
+        <text class="stat-label">最佳连击</text>
+      </view>
+    </view>
 
     <view class="result-actions">
       <button class="result-btn warn" bindtap="onRevive">看广告复活</button>

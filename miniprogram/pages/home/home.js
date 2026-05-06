@@ -8,6 +8,14 @@ Page({
     }
   },
 
+  onShow() {
+    const app = getApp()
+    this.setData({
+      gold: app.globalData.gold,
+      diamond: app.globalData.diamond
+    })
+  },
+
   onStartBusiness() {
     wx.navigateTo({
       url: '/pages/game/game?level=1&mode=level'
@@ -17,6 +25,18 @@ Page({
   goLevelMode() {
     wx.navigateTo({
       url: '/pages/game/game?level=1&mode=level'
+    })
+  },
+
+  goDailyChallenge() {
+    wx.navigateTo({
+      url: '/pages/game/game?mode=daily'
+    })
+  },
+
+  goShop() {
+    wx.navigateTo({
+      url: '/pages/shop/shop'
     })
   },
 
