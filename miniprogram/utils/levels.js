@@ -18,6 +18,29 @@ const INGREDIENT_TYPES = Object.keys(INGREDIENT_META)
 const PILE_PATTERNS = ['cross', 'diamond', 'islands', 'stairs']
 const LEVEL_TYPES = ['\u723d\u5173', '\u601d\u8003\u5173', '\u538b\u529b\u5173', '\u5956\u52b1\u5173']
 const CUSTOMER_NAMES = ['\u5c0f\u6797', '\u963f\u5b81', '\u5c0f\u8bb8', '\u963f\u742a', '\u5c0f\u7f8e', '\u8001\u5468']
+const LEVEL_PACING = [
+  { level: 1, levelType: '\u6559\u5b66\u5173', customerCount: 1, typeCount: 3, layerCount: 1, distractorCount: 0, timeLimit: 120, guideStep: 1 },
+  { level: 2, levelType: '\u601d\u8003\u5173', customerCount: 2, typeCount: 4, layerCount: 2, distractorCount: 6, timeLimit: 150, guideStep: 1 },
+  { level: 3, levelType: '\u601d\u8003\u5173', customerCount: 3, typeCount: 4, layerCount: 3, distractorCount: 12, timeLimit: 170 },
+  { level: 4, levelType: '\u538b\u529b\u5173', customerCount: 3, typeCount: 5, layerCount: 3, distractorCount: 14, timeLimit: 174 },
+  { level: 5, levelType: '\u5956\u52b1\u5173', customerCount: 4, typeCount: 5, layerCount: 3, distractorCount: 14, timeLimit: 178 },
+  { level: 6, levelType: '\u601d\u8003\u5173', customerCount: 4, typeCount: 6, layerCount: 4, distractorCount: 15, timeLimit: 182 },
+  { level: 7, levelType: '\u538b\u529b\u5173', customerCount: 4, typeCount: 6, layerCount: 4, distractorCount: 16, timeLimit: 186 },
+  { level: 8, levelType: '\u5956\u52b1\u5173', customerCount: 5, typeCount: 7, layerCount: 4, distractorCount: 16, timeLimit: 190 },
+  { level: 9, levelType: '\u723d\u5173', customerCount: 4, typeCount: 7, layerCount: 3, distractorCount: 17, timeLimit: 178 },
+  { level: 10, levelType: '\u538b\u529b\u5173', customerCount: 5, typeCount: 7, layerCount: 4, distractorCount: 17, timeLimit: 192 },
+  { level: 11, levelType: '\u601d\u8003\u5173', customerCount: 5, typeCount: 7, layerCount: 4, distractorCount: 18, timeLimit: 194 },
+  { level: 12, levelType: '\u5956\u52b1\u5173', customerCount: 4, typeCount: 7, layerCount: 4, distractorCount: 18, timeLimit: 180 },
+  { level: 13, levelType: '\u538b\u529b\u5173', customerCount: 5, typeCount: 7, layerCount: 4, distractorCount: 18, timeLimit: 194 },
+  { level: 14, levelType: '\u601d\u8003\u5173', customerCount: 5, typeCount: 7, layerCount: 4, distractorCount: 19, timeLimit: 196 },
+  { level: 15, levelType: '\u723d\u5173', customerCount: 4, typeCount: 7, layerCount: 3, distractorCount: 19, timeLimit: 182 },
+  { level: 16, levelType: '\u538b\u529b\u5173', customerCount: 5, typeCount: 7, layerCount: 4, distractorCount: 20, timeLimit: 196 },
+  { level: 17, levelType: '\u601d\u8003\u5173', customerCount: 5, typeCount: 7, layerCount: 4, distractorCount: 20, timeLimit: 198 },
+  { level: 18, levelType: '\u5956\u52b1\u5173', customerCount: 4, typeCount: 7, layerCount: 4, distractorCount: 20, timeLimit: 184 },
+  { level: 19, levelType: '\u538b\u529b\u5173', customerCount: 5, typeCount: 7, layerCount: 4, distractorCount: 21, timeLimit: 198 },
+  { level: 20, levelType: '\u7efc\u5408\u5173', customerCount: 5, typeCount: 7, layerCount: 4, distractorCount: 22, timeLimit: 200 }
+]
+
 function createIngredient(type, index, position) {
   return {
     id: index + 1,
@@ -48,6 +71,8 @@ function createFlatPositions(count) {
 }
 
 function createLevelData(level, recipeState) {
+  const pacing = getLevelPacing(level)
+
   if (Number(level) === 1) {
     const customers = createCustomersForLevel(1, recipeState)
     const ingredientTypes = ensureRequiredIngredientCounts(buildIngredientTypesForOrders(customers, 1), customers)
@@ -59,13 +84,14 @@ function createLevelData(level, recipeState) {
       targetCount: customers.length,
       completedCount: 0,
       customers,
-      timeLimit: 120,
+      timeLimit: pacing.timeLimit,
       ingredients,
-      guideStep: 1
+      guideStep: pacing.guideStep
     })
   }
 
   if (Number(level) === 2) {
+    const pacing = getLevelPacing(2)
     const layoutPattern = getPilePatternName(2)
     const customers = createCustomersForLevel(2, recipeState)
     const ingredientTypes = ensureRequiredIngredientCounts(buildIngredientTypesForOrders(customers, 2), customers)
@@ -81,10 +107,10 @@ function createLevelData(level, recipeState) {
       targetCount: customers.length,
       completedCount: 0,
       customers,
-      timeLimit: 150,
+      timeLimit: pacing.timeLimit,
       layoutPattern,
       ingredients,
-      guideStep: 1
+      guideStep: pacing.guideStep
     })
   }
 
@@ -93,13 +119,14 @@ function createLevelData(level, recipeState) {
 
 function createProgressiveLevel(level, recipeState) {
   const safeLevel = Number.isFinite(level) && level > 0 ? Math.floor(level) : 3
+  const pacing = getLevelPacing(safeLevel)
   const customers = createCustomersForLevel(safeLevel, recipeState)
   const targetCount = customers.length
-  const typeCount = Math.min(INGREDIENT_TYPES.length, 3 + Math.floor(safeLevel / 2))
-  const layerCount = Math.min(4, 2 + Math.floor(safeLevel / 3))
+  const typeCount = pacing.typeCount
+  const layerCount = pacing.layerCount
   const pool = INGREDIENT_TYPES.slice(0, typeCount)
   const guaranteedMatches = buildIngredientTypesForOrders(customers, safeLevel)
-  const distractorCount = Math.min(18, 9 + safeLevel * 2)
+  const distractorCount = pacing.distractorCount
   const distractors = Array.from({ length: distractorCount }, (_, index) => {
     return pool[(targetCount + index) % pool.length]
   })
@@ -115,15 +142,15 @@ function createProgressiveLevel(level, recipeState) {
 
   return attachLevelMeta({
     level: safeLevel,
-    levelType: getLevelType(safeLevel),
+    levelType: pacing.levelType || getLevelType(safeLevel),
     target: `\u670d\u52a1${targetCount}\u4f4d\u987e\u5ba2`,
     targetCount,
     completedCount: 0,
     customers,
-    timeLimit: Math.max(75, 170 - safeLevel * 6 + targetCount * 20),
+    timeLimit: pacing.timeLimit,
     layoutPattern,
     ingredients,
-    guideStep: 0
+    guideStep: pacing.guideStep || 0
   })
 }
 
@@ -157,10 +184,7 @@ function calculateCustomerPatience(recipe, level, customerIndex) {
 }
 
 function getCustomerCount(level) {
-  if (level <= 1) return 1
-  if (level === 2) return 2
-  if (level <= 4) return 3
-  return Math.min(5, 3 + Math.floor((level - 3) / 2))
+  return getLevelPacing(level).customerCount
 }
 
 function getRecipeForLevel(level, customerIndex, recipes) {
@@ -221,6 +245,24 @@ function attachLevelMeta(data) {
 
 function getLevelType(level) {
   return LEVEL_TYPES[(Math.max(3, level) - 3) % LEVEL_TYPES.length]
+}
+
+function getLevelPacing(level) {
+  const safeLevel = Math.max(1, Math.floor(Number(level || 1)))
+  const pacing = LEVEL_PACING.find(item => item.level === safeLevel)
+  if (pacing) return pacing
+
+  const extraLevel = safeLevel - LEVEL_PACING.length
+  return {
+    level: safeLevel,
+    levelType: getLevelType(safeLevel),
+    customerCount: 5,
+    typeCount: INGREDIENT_TYPES.length,
+    layerCount: 4,
+    distractorCount: Math.min(28, 22 + Math.floor(extraLevel / 2)),
+    timeLimit: Math.max(160, 200 - extraLevel),
+    guideStep: 0
+  }
 }
 
 function calculateDifficultyScore(data) {
@@ -405,7 +447,7 @@ function createStairPositions(layerCount) {
   for (let layer = 1; layer < layerCount; layer++) {
     for (let step = 1; step <= 6; step++) {
       addPosition(positions, step * 2 + layer, (step + 1) * 2 + layer, layer)
-      addPosition(positions, step * 2 + layer, (step + 3) * 2 + layer, layer)
+      addPosition(positions, step * 2 + layer, (step + 2) * 2 + layer, layer)
     }
   }
 
@@ -484,6 +526,8 @@ function fillTrayToFixedSize(list) {
 module.exports = {
   TRAY_SIZE,
   INGREDIENT_META,
+  LEVEL_PACING,
+  getLevelPacing,
   createLevelData,
   createDailyChallengeData,
   calculateStarRating,

@@ -1,106 +1,13 @@
-<view class="home-page">
-  <!-- 背景装饰 -->
-  <view class="bg-decoration bg-circle bg-circle-1"></view>
-  <view class="bg-decoration bg-circle bg-circle-2"></view>
-  <view class="bg-decoration bg-wave"></view>
+<view class="home-page layout-home-page">
+  <view class="layout-stage">
+    <image class="layout-bg" src="/assets/home/reference/layout-home.png" mode="widthFix"></image>
 
-  <!-- 顶部资源栏 -->
-  <view class="top-bar">
-    <view class="logo-wrap">
-      <view class="logo-badge">奶</view>
-      <view class="logo-text-group">
-        <text class="logo-title">奶茶营业中</text>
-        <text class="logo-subtitle">Milk Tea Match</text>
-      </view>
-    </view>
-
-    <view class="currency-wrap">
-      <view class="currency-item">
-        <text class="currency-icon">🪙</text>
-        <text class="currency-value">{{gold}}</text>
-      </view>
-      <view class="currency-item">
-        <text class="currency-icon">💎</text>
-        <text class="currency-value">{{diamond}}</text>
-      </view>
-    </view>
+    <view class="layout-hotspot daily-sign" bindtap="goDailyChallenge"></view>
+    <view class="layout-hotspot start-business" bindtap="onStartBusiness"></view>
+    <view class="layout-hotspot daily-button" bindtap="goDailyChallenge"></view>
+    <view class="layout-hotspot shop-button" bindtap="goShop"></view>
+    <view class="layout-hotspot setting-button" bindtap="goSetting"></view>
   </view>
 
-  <!-- 主视觉 -->
-  <view class="hero-section">
-    <view class="hero-card float-card">
-      <view class="cup cup-left"></view>
-      <view class="cup cup-center"></view>
-      <view class="cup cup-right"></view>
-      <view class="hero-glow"></view>
-      <text class="hero-title">今天也来一杯爆单吧！</text>
-      <text class="hero-desc">完成订单 · 连消出杯 · 解锁更多店铺装饰</text>
-    </view>
-  </view>
-
-  <!-- 主按钮 -->
-  <view class="main-action">
-    <button class="start-btn pulse-btn" bindtap="onStartBusiness">开始营业</button>
-  </view>
-
-  <!-- 模式入口 -->
-  <view class="panel mode-panel">
-    <view class="panel-title">模式选择</view>
-    <view class="mode-list">
-      <view class="mode-card active" bindtap="goLevelMode">
-        <view class="mode-icon">🎯</view>
-        <view class="mode-info">
-          <text class="mode-name">闯关模式</text>
-          <text class="mode-desc">按订单目标逐关挑战</text>
-        </view>
-      </view>
-
-      <view class="mode-card daily" bindtap="goDailyChallenge">
-        <view class="mode-icon">📅</view>
-        <view class="mode-info">
-          <text class="mode-name">每日挑战</text>
-          <text class="mode-desc">每天一张新订单，冲击高星通关</text>
-        </view>
-        <text class="coming-tag daily-tag">今日</text>
-      </view>
-
-      <view class="mode-card disabled" bindtap="showComingSoon" data-name="挑战模式">
-        <view class="mode-icon">⏱️</view>
-        <view class="mode-info">
-          <text class="mode-name">挑战模式</text>
-          <text class="mode-desc">限时高分玩法（MVP未开放）</text>
-        </view>
-        <text class="coming-tag">即将开放</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 辅助入口 -->
-  <view class="panel entry-panel">
-    <view class="panel-title">功能入口</view>
-    <view class="entry-grid">
-      <view class="entry-item" bindtap="goSetting">
-        <view class="entry-icon">⚙️</view>
-        <text class="entry-text">设置</text>
-      </view>
-
-      <view class="entry-item" bindtap="goShop">
-        <view class="entry-icon">🛒</view>
-        <text class="entry-text">商店</text>
-      </view>
-
-      <view class="entry-item" bindtap="showComingSoon" data-name="排行榜">
-        <view class="entry-icon">🏆</view>
-        <text class="entry-text">排行榜</text>
-      </view>
-
-      <view class="entry-item" bindtap="showComingSoon" data-name="装修店铺">
-        <view class="entry-icon">🏠</view>
-        <text class="entry-text">装修店铺</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- Toast -->
   <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
 </view>

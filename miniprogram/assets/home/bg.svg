@@ -1,0 +1,24 @@
+<svg width="750" height="1334" viewBox="0 0 750 1334" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="750" height="1334" rx="48" fill="url(#sky)"/>
+  <path d="M0 900C140 836 252 864 375 914C515 971 626 938 750 878V1334H0V900Z" fill="url(#floor)"/>
+  <path opacity=".28" d="M42 96h24v1180H42zM76 96h10v1180H76zM650 70h20v670h-20zM684 70h10v670h-10z" fill="#fff"/>
+  <g opacity=".5">
+    <circle cx="96" cy="262" r="14" fill="#fff9df"/>
+    <circle cx="645" cy="258" r="18" fill="#fff9df"/>
+    <circle cx="594" cy="432" r="10" fill="#fff9df"/>
+    <circle cx="164" cy="506" r="9" fill="#fff9df"/>
+    <path d="M560 175l10 20 22 4-16 16 3 22-19-10-20 10 4-22-17-16 23-4 10-20z" fill="#fff9df"/>
+    <path d="M182 212l7 14 16 3-12 11 3 16-14-8-14 8 3-16-12-11 16-3 7-14z" fill="#fff9df"/>
+  </g>
+  <defs>
+    <linearGradient id="sky" x1="375" y1="0" x2="375" y2="1334" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8FFF6"/>
+      <stop offset=".52" stop-color="#FFF0BD"/>
+      <stop offset="1" stop-color="#F3C28B"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="375" y1="850" x2="375" y2="1334" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE7B1" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#E9A867" stop-opacity=".52"/>
+    </linearGradient>
+  </defs>
+</svg>

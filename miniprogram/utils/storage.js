@@ -1,5 +1,5 @@
 const STORAGE_MAX_LEVEL = 4
-const STORAGE_UPGRADE_COSTS = [0, 300, 700, 1200]
+const STORAGE_UPGRADE_COSTS = [0, 700, 1800, 5200]
 
 function createInitialStorageState() {
   return {

@@ -10,6 +10,9 @@ const {
   createStorageUpgradeInfo,
   upgradeStorage
 } = require('../../utils/storage')
+const {
+  saveGlobalPlayerState
+} = require('../../utils/player-state')
 
 Page({
   data: {
@@ -17,6 +20,11 @@ Page({
     boosters: [],
     recipes: [],
     storageInfo: null,
+    guide: {
+      show: false,
+      text: '',
+      targetArea: ''
+    },
     toast: {
       show: false,
       text: ''
@@ -25,6 +33,7 @@ Page({
 
   onShow() {
     this.syncShopData()
+    this.initShopGuide()
   },
 
   syncShopData() {
@@ -39,6 +48,36 @@ Page({
       })),
       recipes: createRecipeShopList(app.globalData.recipes),
       storageInfo: createStorageUpgradeInfo(app.globalData.storage)
+    })
+  },
+
+  initShopGuide() {
+    const app = getApp()
+    const guideState = app.globalData.guide || {}
+    if (guideState.shopDone) return
+
+    this.setData({
+      guide: {
+        show: true,
+        text: '这里是成长入口。优先升级常用配方，售价和顾客耐心都会提高；金币富余时再补冰柜容量和常用道具。',
+        targetArea: 'recipe'
+      }
+    })
+  },
+
+  hideGuide() {
+    const app = getApp()
+    app.globalData.guide = {
+      ...(app.globalData.guide || {}),
+      shopDone: true
+    }
+    saveGlobalPlayerState(app.globalData)
+    this.setData({
+      guide: {
+        show: false,
+        text: '',
+        targetArea: ''
+      }
     })
   },
 
@@ -66,6 +105,7 @@ Page({
       ...inventory,
       [type]: Number(inventory[type] || 0) + 1
     }
+    saveGlobalPlayerState(app.globalData)
 
     this.syncShopData()
     this.showToast(`${result.booster.name} 已购买`)
@@ -88,6 +128,7 @@ Page({
 
     app.globalData.gold = result.gold
     app.globalData.recipes = result.recipeState
+    saveGlobalPlayerState(app.globalData)
     this.syncShopData()
     this.showToast(`${result.recipe.name} 升到 Lv.${result.recipe.recipeLevel}`)
   },
@@ -103,6 +144,7 @@ Page({
 
     app.globalData.gold = result.gold
     app.globalData.storage = result.storageState
+    saveGlobalPlayerState(app.globalData)
     this.syncShopData()
     this.showToast(`冰柜容量提升到 ${result.storageState.level} 格`)
   },

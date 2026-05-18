@@ -5,7 +5,7 @@ const RECIPE_LIST = [
     unlockAtLevel: 1,
     basePrice: 80,
     patienceLimit: 50,
-    upgradeCosts: [0, 200, 500],
+    upgradeCosts: [0, 260, 1200],
     requirements: [
       { type: 'tea', count: 1 },
       { type: 'milk', count: 1 },
@@ -18,7 +18,7 @@ const RECIPE_LIST = [
     unlockAtLevel: 2,
     basePrice: 100,
     patienceLimit: 60,
-    upgradeCosts: [0, 260, 620],
+    upgradeCosts: [0, 360, 1500],
     requirements: [
       { type: 'tea', count: 1 },
       { type: 'milk', count: 1 },
@@ -32,7 +32,7 @@ const RECIPE_LIST = [
     unlockAtLevel: 4,
     basePrice: 110,
     patienceLimit: 62,
-    upgradeCosts: [0, 320, 760],
+    upgradeCosts: [0, 480, 1800],
     requirements: [
       { type: 'tea', count: 1 },
       { type: 'milk', count: 1 },
@@ -46,7 +46,7 @@ const RECIPE_LIST = [
     unlockAtLevel: 6,
     basePrice: 130,
     patienceLimit: 70,
-    upgradeCosts: [0, 420, 920],
+    upgradeCosts: [0, 620, 2200],
     requirements: [
       { type: 'tea', count: 1 },
       { type: 'milk', count: 1 },
@@ -61,7 +61,7 @@ const RECIPE_LIST = [
     unlockAtLevel: 8,
     basePrice: 140,
     patienceLimit: 72,
-    upgradeCosts: [0, 500, 1080],
+    upgradeCosts: [0, 760, 2600],
     requirements: [
       { type: 'tea', count: 1 },
       { type: 'milk', count: 1 },

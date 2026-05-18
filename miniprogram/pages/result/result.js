@@ -1,6 +1,9 @@
 const {
   unlockRecipesForLevel
 } = require('../../utils/recipes')
+const {
+  saveGlobalPlayerState
+} = require('../../utils/player-state')
 
 Page({
   data: {
@@ -41,6 +44,8 @@ Page({
     const app = getApp()
     const result = unlockRecipesForLevel(app.globalData.recipes, level + 1)
     app.globalData.recipes = result.recipeState
+    app.globalData.highestLevel = Math.max(Number(app.globalData.highestLevel || 1), level + 1)
+    saveGlobalPlayerState(app.globalData)
 
     return result.unlocked.map(recipe => recipe.name)
   },

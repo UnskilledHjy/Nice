@@ -1,17 +1,13 @@
 const {
-  createInitialRecipeState
-} = require('./utils/recipes')
-const {
-  createInitialStorageState
-} = require('./utils/storage')
+  createDefaultPlayerState,
+  loadPlayerStateToApp
+} = require('./utils/player-state')
 
 App({
-  globalData: {
-    gold: 1280,
-    diamond: 36,
-    boosterInventory: {},
-    recipes: createInitialRecipeState(),
-    storage: createInitialStorageState()
+  globalData: createDefaultPlayerState(),
+
+  onLaunch() {
+    loadPlayerStateToApp(this)
   }
 })
 

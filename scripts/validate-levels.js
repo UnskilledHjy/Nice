@@ -1,6 +1,8 @@
 const assert = require('assert')
 const {
   INGREDIENT_META,
+  LEVEL_PACING,
+  getLevelPacing,
   createLevelData,
   calculateStarRating,
   createDailyChallengeData
@@ -25,6 +27,16 @@ const {
   getStorageCapacity,
   upgradeStorage
 } = require('../miniprogram/utils/storage')
+const {
+  PLAYER_STATE_STORAGE_KEY,
+  createDefaultPlayerState,
+  normalizePlayerState,
+  loadPlayerState,
+  savePlayerState
+} = require('../miniprogram/utils/player-state')
+const {
+  simulateEconomy
+} = require('./simulate-economy')
 
 function countAvailableMatches(ingredients) {
   const counts = {}
@@ -37,9 +49,23 @@ function countAvailableMatches(ingredients) {
   }, 0)
 }
 
-const levels = [1, 2, 3, 4, 5, 6]
+const levels = Array.from({ length: 20 }, (_, index) => index + 1)
 const targetCounts = levels.map(level => createLevelData(level).targetCount)
 const levelDataList = levels.map(level => createLevelData(level))
+
+assert.strictEqual(LEVEL_PACING.length, 20, 'the hand-tuned pacing table should cover the first 20 levels')
+LEVEL_PACING.forEach((pacing, index) => {
+  assert.strictEqual(pacing.level, index + 1, `pacing row ${index} should match level ${index + 1}`)
+  assert(
+    pacing.customerCount >= 1 &&
+      pacing.typeCount >= 3 &&
+      pacing.layerCount >= 1 &&
+      pacing.timeLimit > 0,
+    `level ${pacing.level} pacing should expose usable customer, type, layer, and timer values`
+  )
+})
+assert.strictEqual(getLevelPacing(20).customerCount, 5, 'level 20 should use the final hand-tuned pacing row')
+assert.strictEqual(getLevelPacing(21).layerCount, 4, 'level 21 should use the post-table pacing fallback')
 
 Object.entries(INGREDIENT_META).forEach(([type, meta]) => {
   assert(
@@ -79,6 +105,10 @@ for (const level of levels) {
         Number.isFinite(item.width) &&
         Number.isFinite(item.height),
       `level ${level} ingredient ${item.id} should include board position fields`
+    )
+    assert(
+      item.col * 32 + item.width * 32 + 4 <= 708,
+      `level ${level} ingredient ${item.id} should stay within the safe right click boundary`
     )
   })
 
@@ -268,8 +298,79 @@ assert(
 
 const initialStorage = createInitialStorageState()
 assert.strictEqual(getStorageCapacity(initialStorage), 1, 'cold storage should start with 1 slot')
-const upgradedStorage = upgradeStorage(initialStorage, 300)
+const upgradedStorage = upgradeStorage(initialStorage, 700)
 assert(upgradedStorage.ok, 'cold storage should upgrade with enough gold')
 assert.strictEqual(getStorageCapacity(upgradedStorage.storageState), 2, 'cold storage level 2 should have 2 slots')
+
+const defaultPlayerState = createDefaultPlayerState()
+assert.strictEqual(defaultPlayerState.highestLevel, 1, 'new players should start at level 1')
+assert.strictEqual(defaultPlayerState.gold, 1280, 'new players should keep the current demo starting gold')
+
+const normalizedPlayerState = normalizePlayerState({
+  gold: '42.8',
+  diamond: -3,
+  highestLevel: 5,
+  boosterInventory: {
+    seal: 2,
+    unknown: 9
+  },
+  recipes: {
+    pearl_milk_tea: {
+      unlocked: true,
+      level: 99
+    }
+  },
+  storage: {
+    level: 99
+  },
+  guide: {
+    level1Done: 1,
+    level2Done: '',
+    shopDone: true
+  }
+})
+assert.strictEqual(normalizedPlayerState.gold, 42, 'saved gold should be normalized to a safe integer')
+assert.strictEqual(normalizedPlayerState.diamond, 0, 'saved diamond should not go below zero')
+assert.strictEqual(normalizedPlayerState.highestLevel, 5, 'highest cleared level should survive normalization')
+assert.strictEqual(normalizedPlayerState.boosterInventory.seal, 2, 'known booster inventory should survive normalization')
+assert.strictEqual(normalizedPlayerState.boosterInventory.unknown, undefined, 'unknown booster inventory should be discarded')
+assert.strictEqual(normalizedPlayerState.recipes.pearl_milk_tea.level, 3, 'recipe level should be capped by recipe rules')
+assert.strictEqual(normalizedPlayerState.storage.level, 4, 'cold storage level should be capped by storage rules')
+assert.strictEqual(normalizedPlayerState.guide.level1Done, true, 'guide flags should normalize to booleans')
+assert.strictEqual(normalizedPlayerState.guide.level2Done, false, 'empty guide flags should normalize to false')
+assert.strictEqual(normalizedPlayerState.guide.shopDone, true, 'completed shop guide should survive normalization')
+
+global.wx = {
+  state: {},
+  getStorageSync(key) {
+    return this.state[key]
+  },
+  setStorageSync(key, value) {
+    this.state[key] = value
+  }
+}
+savePlayerState({ ...defaultPlayerState, gold: 777, highestLevel: 3 })
+assert.strictEqual(global.wx.state[PLAYER_STATE_STORAGE_KEY].gold, 777, 'player state should be written to wx storage')
+assert.strictEqual(loadPlayerState().highestLevel, 3, 'player state should load highest level from wx storage')
+delete global.wx
+
+const economySimulation = simulateEconomy({
+  levelCount: 20,
+  patienceRatio: 0.65,
+  reserveGold: 240
+})
+assert.strictEqual(economySimulation.rows.length, 20, 'economy simulation should cover the first 20 levels')
+economySimulation.rows.forEach(row => {
+  assert(row.reward > 0, `level ${row.level} should produce positive expected gold`)
+  assert(row.afterSpendGold >= 0, `level ${row.level} should not drive expected gold below zero`)
+})
+assert(
+  economySimulation.rows.some(row => row.action.includes('Lv.2')),
+  'early economy should allow at least one growth upgrade'
+)
+assert(
+  economySimulation.rows.slice(0, 4).some(row => row.unlockedRecipes.length > 0),
+  'first four levels should unlock at least one new recipe'
+)
 
 console.log('OK level match availability, stack diversity, and retention systems')

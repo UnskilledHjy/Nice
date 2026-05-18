@@ -1,145 +1,346 @@
-<view class="game-page">
-  <view class="top-area">
-    <view class="top-row">
-      <view class="left-group">
-        <view class="icon-btn" bindtap="onBack">‹</view>
-        <view class="level-box">{{mode === 'daily' ? '每日挑战' : '第 ' + level + ' 关'}}</view>
+<view class="game-page day-game-page {{dayPhase}}">
+  <view class="day-top">
+    <view class="day-nav-row">
+      <view class="icon-btn order-back" bindtap="onBack">‹</view>
+      <view class="day-title-box">
+        <text class="day-title">{{dayPhase === 'ready' ? '开店准备' : dayPhase === 'prep' ? '备货玩法' : dayPhase === 'service' ? '奶茶营业' : '今日结算'}}</text>
+        <text class="day-sub">{{mode === 'daily' ? '每日挑战' : '第 ' + level + ' 天'}} · {{dayTimeText}}</text>
       </view>
-
-      <view class="right-group">
-        <view class="timer-box {{timerClass}}">{{timeText}}</view>
-        <view class="currency-box">金币 {{gold}}</view>
-        <view class="icon-btn" bindtap="onPause">Ⅱ</view>
+      <view class="order-top-right">
+        <view class="order-gold">金币 {{gold}}</view>
+        <view class="icon-btn order-pause" bindtap="onPause">Ⅱ</view>
       </view>
     </view>
 
-    <view class="order-panel">
-      <view class="level-objective">
-        <text class="level-type">{{levelType}}</text>
-        <text class="level-target">{{target}}</text>
-      </view>
+    <view class="day-progress-card">
+      <text>订单 {{completedCount}} / {{targetCount}}</text>
+      <text>收入 +{{rewardGold}}</text>
+      <text>跳过 {{missedCustomerCount}} / {{maxMissedCustomers}}</text>
+      <text wx:if="{{dayPhase === 'service'}}" class="close-day-link" bindtap="onCloseBusinessDay">打烊</text>
+    </view>
+  </view>
 
-      <view class="order-title-row">
-        <text class="order-title">当前顾客订单</text>
-        <text class="order-progress">已完成 {{completedCount}} / {{targetCount}}</text>
-      </view>
+  <view wx:if="{{dayPhase === 'ready'}}" class="ready-stage">
+    <view class="ready-card">
+      <view class="ready-title">今天要怎么开店？</view>
+      <view class="ready-desc">基础材料已补充。库存够就直接营业，想卖更多高级饮品就先去备货。</view>
 
-      <view wx:if="{{currentCustomer}}" class="customer-card">
-        <view class="customer-avatar">{{currentCustomer.name}}</view>
-        <view class="customer-info">
-          <view class="drink-name">{{currentCustomer.drinkName}}</view>
-          <view class="customer-meta">
-            <text>售价 {{currentCustomer.basePrice}}</text>
-            <text class="{{currentCustomer.patienceClass}}">耐心 {{currentCustomer.patienceText}}</text>
-            <text>服务连击 x{{serviceStreak}}</text>
+      <view class="forecast-card">
+        <view class="forecast-title">今日热销预测</view>
+        <view class="forecast-row">
+          <text class="forecast-label">热销饮品</text>
+          <view class="forecast-chip-list">
+            <block wx:for="{{dailyForecast.hotRecipes}}" wx:key="id">
+              <text class="forecast-chip recipe">{{item.name}}</text>
+            </block>
           </view>
-          <view class="requirement-list">
-            <block wx:for="{{currentCustomer.requirements}}" wx:key="type">
-              <view class="requirement-chip {{item.progress >= item.count ? 'done' : ''}}">
-                <text class="requirement-icon">{{item.icon}}</text>
-                <text class="requirement-text">{{item.label}} {{item.progressText}}</text>
-              </view>
+        </view>
+        <view class="forecast-row">
+          <text class="forecast-label">推荐备货</text>
+          <view class="forecast-chip-list">
+            <block wx:for="{{dailyForecast.recommendedIngredients}}" wx:key="type">
+              <text class="forecast-chip {{item.enough ? 'enough' : ''}}">{{item.label}} x{{item.count}}</text>
             </block>
           </view>
         </view>
       </view>
 
-      <view wx:if="{{nextCustomer}}" class="next-customer">
-        下一位：{{nextCustomer.name}} · {{nextCustomer.drinkName}}
+      <view class="stock-strip ready-stock">
+        <block wx:for="{{stockList}}" wx:key="type">
+          <view class="stock-chip {{item.count ? 'has-stock' : ''}}">
+            <image wx:if="{{item.image}}" class="stock-img" src="{{item.image}}" mode="aspectFit" />
+            <text wx:else>{{item.icon}}</text>
+            <text>{{item.label}}</text>
+            <text>x{{item.count}}</text>
+          </view>
+        </block>
       </view>
 
-      <view wx:if="{{lastRewardText}}" class="last-reward">{{lastRewardText}}</view>
+      <view class="ready-actions">
+        <view class="make-btn" bindtap="onStartServiceEarly">直接营业</view>
+        <view class="clear-btn" bindtap="onGoStocking">去备货</view>
+      </view>
+      <view class="prep-feedback">{{feedbackText}}</view>
     </view>
   </view>
 
-  <view class="center-area {{boardStateClass}}">
-    <view class="layer-board">
-      <view class="layer-row">
-        <block wx:for="{{ingredients}}" wx:key="id">
-          <view
-            class="ingredient-tile {{item.layerClass}} {{item.active ? 'active' : ''}} {{item.hinted ? 'hinted' : ''}} {{item.blocked ? 'blocked' : ''}} {{item.removed ? 'hidden' : ''}} {{item.clicking ? 'clicking' : ''}}"
-            style="{{item.tileStyle}}"
-            bindtap="onClickIngredient"
-            data-id="{{item.id}}"
-          >
-            <view class="{{item.pieceClass}}">
-              <text class="ingredient-icon">{{item.icon}}</text>
-            </view>
-            <text class="ingredient-label">{{item.label}}</text>
-          </view>
-        </block>
+  <view wx:elif="{{dayPhase === 'prep'}}" class="prep-stage">
+    <view class="prep-info-card">
+      <view>
+        <text class="section-title">备货阶段</text>
+        <text class="prep-desc">选择 3 个相同材料收集库存，目标材料奖励更多。</text>
       </view>
+      <view class="prep-time">{{prepTimeText}}</view>
     </view>
 
-    <view wx:if="{{comboBannerText}}" class="combo-banner">{{comboBannerText}}</view>
-
-    <view class="cold-storage-panel">
-      <view class="cold-title">冰柜</view>
-      <view class="cold-slots">
-        <block wx:for="{{coldStorageSlots}}" wx:key="index">
-          <view
-            class="cold-slot {{item ? 'filled' : ''}}"
-            bindtap="onUseColdStoredItem"
-            data-index="{{index}}"
-          >
-            <view wx:if="{{item}}" class="tray-piece ingredient-piece {{item.shapeClass}}">
-              <text class="slot-icon">{{item.icon}}</text>
-            </view>
-            <text wx:else class="slot-empty">+</text>
-          </view>
-        </block>
-      </view>
-    </view>
-  </view>
-
-  <view class="bottom-area">
-    <view class="tray-panel">
-      <view class="tray-title-row">
-        <text class="tray-title">备料卡槽</text>
-        <text class="tray-warning">{{trayWarningText}}</text>
-      </view>
-
-      <view class="tray-slots">
-        <block wx:for="{{tray}}" wx:key="index">
-          <view class="tray-slot {{item ? 'filled' : ''}} {{trayStatusClass}}">
-            <view wx:if="{{item}}" class="tray-piece ingredient-piece {{item.shapeClass}}">
-              <text class="slot-icon">{{item.icon}}</text>
-            </view>
-            <text wx:else class="slot-empty">+</text>
-          </view>
-        </block>
-      </view>
+    <view class="stock-strip">
+      <block wx:for="{{stockList}}" wx:key="type">
+        <view class="stock-chip {{item.count ? 'has-stock' : ''}}">
+          <image wx:if="{{item.image}}" class="stock-img" src="{{item.image}}" mode="aspectFit" />
+          <text wx:else>{{item.icon}}</text>
+          <text>{{item.label}}</text>
+          <text>x{{item.count}}</text>
+        </view>
+      </block>
     </view>
 
-    <view class="prop-panel">
-      <view class="prop-title">金币道具</view>
-      <view class="prop-list">
-        <view wx:for="{{boosters}}" wx:key="id" class="prop-btn" bindtap="onUseProp" data-type="{{item.id}}">
-          <text class="prop-icon">{{item.shortName}}</text>
-          <text wx:if="{{item.id === 'seal'}}" class="prop-text">{{sealUsed ? '已用' : '1次'}}</text>
-          <text wx:elif="{{item.id === 'stash'}}" class="prop-text">{{coldStorage.length}}/{{coldStorageCapacity}}</text>
-          <text wx:else class="prop-text">{{item.cost}} 金币</text>
+    <view class="forecast-card prep-forecast">
+      <view class="forecast-title">备货目标</view>
+      <view class="forecast-row">
+        <text class="forecast-label">热销饮品</text>
+        <view class="forecast-chip-list">
+          <block wx:for="{{dailyForecast.hotRecipes}}" wx:key="id">
+            <text class="forecast-chip recipe">{{item.name}}</text>
+          </block>
+        </view>
+      </view>
+      <view class="forecast-row">
+        <text class="forecast-label">优先材料</text>
+        <view class="forecast-chip-list">
+          <block wx:for="{{dailyForecast.recommendedIngredients}}" wx:key="type">
+            <text class="forecast-chip {{item.enough ? 'enough' : ''}}">{{item.label}} x{{item.count}}</text>
+          </block>
         </view>
       </view>
     </view>
+
+    <view class="prep-feedback">{{prepCollectedText}}</view>
+
+    <view class="collect-target-bar">
+      <text class="collect-target-label">本局目标</text>
+      <block wx:for="{{collectTargets}}" wx:key="type">
+        <text class="collect-target-chip">{{item.label}}</text>
+      </block>
+    </view>
+
+    <view class="collect-board">
+      <block wx:for="{{collectBoard}}" wx:key="collectId">
+        <view class="collect-tile {{item.visualState}} {{item.selected ? 'selected' : ''}}" bindtap="onSelectCollectTile" data-index="{{index}}">
+          <image wx:if="{{item.visualState === 'matched'}}" class="match-burst-effect" src="/assets/effects/match_burst.png" mode="aspectFit" />
+          <image wx:if="{{item.image}}" class="collect-img" src="{{item.image}}" mode="aspectFit" />
+          <text wx:else class="collect-icon">{{item.icon}}</text>
+          <text class="collect-label">{{item.label}}</text>
+        </view>
+      </block>
+    </view>
+
+    <view class="collect-status-card">
+      <view class="section-title-row">
+        <text class="section-title">当前选择</text>
+        <text class="section-sub">{{selectedTiles.length}} / 3</text>
+      </view>
+      <view class="collect-selected-list">
+        <block wx:if="{{selectedTiles.length}}">
+          <block wx:for="{{selectedTiles}}" wx:key="index">
+            <text class="collect-selected-chip">{{item.label}}</text>
+          </block>
+        </block>
+        <text wx:else class="empty-selection">点击 3 个相同材料进行收集</text>
+      </view>
+
+      <view class="section-title-row collect-run-title">
+        <text class="section-title">本局已收集</text>
+      </view>
+      <view class="stock-strip collect-run-stock">
+        <block wx:if="{{collectedThisRunList.length}}">
+          <block wx:for="{{collectedThisRunList}}" wx:key="type">
+            <view class="stock-chip has-stock">
+              <image wx:if="{{item.image}}" class="stock-img" src="{{item.image}}" mode="aspectFit" />
+              <text wx:else>{{item.icon}}</text>
+              <text>{{item.label}}</text>
+              <text>x{{item.count}}</text>
+            </view>
+          </block>
+        </block>
+        <text wx:else class="empty-selection">暂未收集</text>
+      </view>
+    </view>
+
+    <view class="make-actions collect-actions">
+      <view class="make-btn collect-finish-btn" bindtap="finishCollectRun">结束备货</view>
+    </view>
   </view>
 
-  <view wx:if="{{guide.show}}" class="mask" bindtap="hideGuide"></view>
-  <view wx:if="{{guide.show}}" class="popup">
-    <view class="popup-title">引导提示</view>
-    <view class="popup-desc">{{guide.text}}</view>
-    <view class="popup-actions">
-      <view class="popup-btn primary" bindtap="hideGuide">知道了</view>
+  <view wx:elif="{{dayPhase === 'service'}}" class="service-stage">
+    <view class="stock-strip service-stock">
+      <block wx:for="{{stockList}}" wx:key="type">
+        <view class="stock-chip {{item.count ? 'has-stock' : ''}}">
+          <image wx:if="{{item.image}}" class="stock-img" src="{{item.image}}" mode="aspectFit" />
+          <text wx:else>{{item.icon}}</text>
+          <text>{{item.label}}</text>
+          <text>x{{item.count}}</text>
+        </view>
+      </block>
+    </view>
+
+    <view wx:if="{{currentCustomer}}" class="customer-order-card {{currentCustomer.patienceClass}}">
+      <view class="customer-main">
+        <view class="customer-avatar">
+          <image wx:if="{{currentCustomer.customerImage}}" class="customer-avatar-img" src="{{currentCustomer.customerImage}}" mode="aspectFill" />
+          <text wx:else>{{currentCustomer.avatar}}</text>
+        </view>
+        <view class="customer-copy">
+          <view class="customer-name">{{currentCustomer.name}} 想要</view>
+          <view class="drink-title">{{currentCustomer.drinkName}}</view>
+          <view class="customer-meta">
+            <text>售价 {{currentCustomer.basePrice}} 金币</text>
+            <text>错误 {{currentCustomer.mistakeText}}</text>
+          </view>
+        </view>
+        <image wx:if="{{currentCustomer.drinkImage}}" class="drink-order-img" src="{{currentCustomer.drinkImage}}" mode="aspectFit" />
+      </view>
+
+      <view class="patience-row">
+        <view class="patience-copy">
+          <text class="patience-label">耐心</text>
+          <text class="patience-time">{{currentCustomer.patienceText}}</text>
+        </view>
+        <view class="patience-track">
+          <view class="patience-fill {{currentCustomer.patienceClass}}" style="{{currentCustomer.patienceStyle}}"></view>
+        </view>
+      </view>
+
+      <view class="requirement-title">订单需要</view>
+      <view class="requirement-list order-requirements">
+        <block wx:for="{{currentCustomer.requirementItems}}" wx:key="type">
+          <view class="requirement-chip">
+            <image wx:if="{{item.image}}" class="requirement-img" src="{{item.image}}" mode="aspectFit" />
+            <text wx:else class="requirement-icon">{{item.icon}}</text>
+            <text class="requirement-text">{{item.label}}</text>
+            <text wx:if="{{item.count > 1}}" class="requirement-count">x{{item.count}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view wx:if="{{shortagePanel.show}}" class="shortage-card">
+      <view class="shortage-title">材料不足</view>
+      <view class="shortage-list">
+        <block wx:for="{{shortagePanel.missingItems}}" wx:key="type">
+          <text>{{item.label}} 缺 {{item.missing}}</text>
+        </block>
+      </view>
+      <view class="shortage-actions">
+        <view wx:if="{{shortagePanel.purchaseOffer}}" class="purchase-btn" bindtap="onPurchaseMissingMaterial">{{shortagePanel.purchaseOffer.text}}</view>
+        <view class="skip-btn" bindtap="onSkipCurrentCustomer">跳过顾客</view>
+      </view>
+    </view>
+
+    <view class="make-zone service-make-zone">
+      <view class="section-title-row">
+        <text class="section-title">当前制作区</text>
+        <text class="section-sub">{{selectedIngredients.length}} / 6</text>
+      </view>
+
+      <view class="selected-tray">
+        <block wx:if="{{selectedIngredients.length}}">
+          <block wx:for="{{selectedIngredients}}" wx:key="selectId">
+            <view class="selected-chip" bindtap="onRemoveSelectedIngredient" data-index="{{index}}">
+              <image wx:if="{{item.image}}" class="selected-img" src="{{item.image}}" mode="aspectFit" />
+              <text wx:else class="selected-icon">{{item.icon}}</text>
+              <text class="selected-label">{{item.label}}</text>
+            </view>
+          </block>
+        </block>
+        <view wx:else class="empty-selection">点击下方库存原料开始制作</view>
+      </view>
+
+      <view class="feedback-bar {{feedbackClass}}">
+        <text>{{feedbackText}}</text>
+        <text wx:if="{{lastRewardText}}" class="reward-pop">{{lastRewardText}}</text>
+        <text wx:if="{{comboBannerText}}" class="combo-pop">{{comboBannerText}}</text>
+      </view>
+    </view>
+
+    <view class="ingredient-zone service-ingredient-zone">
+      <view class="section-title-row">
+        <text class="section-title">库存原料</text>
+        <text class="section-sub">缺货时可采购或跳过</text>
+      </view>
+
+      <view class="ingredient-grid">
+        <block wx:for="{{availableIngredients}}" wx:key="type">
+          <view class="ingredient-btn {{item.selectedCount ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}" bindtap="onSelectDrinkIngredient" data-type="{{item.type}}">
+            <image wx:if="{{item.image}}" class="ingredient-btn-img" src="{{item.image}}" mode="aspectFit" />
+            <text wx:else class="ingredient-btn-icon">{{item.icon}}</text>
+            <text class="ingredient-btn-label">{{item.label}}</text>
+            <text class="ingredient-stock">库存 {{item.stockCount}}</text>
+            <text wx:if="{{item.selectedCount}}" class="ingredient-count">{{item.selectedCount}}</text>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="make-actions service-actions">
+      <view class="clear-btn" bindtap="onClearDrinkSelection">清空</view>
+      <view class="make-btn" bindtap="onMakeDrink">制作</view>
+    </view>
+  </view>
+
+  <view wx:else class="settlement-stage">
+    <view class="settlement-card">
+      <view class="settlement-title">今日营业结束</view>
+      <view class="settlement-reason">{{daySummary.reason}}</view>
+
+      <view class="settlement-hero">
+        <text class="settlement-hero-label">今日净收益</text>
+        <text class="settlement-hero-num">{{daySummary.netProfit >= 0 ? '+' : ''}}{{daySummary.netProfit}}</text>
+      </view>
+
+      <view class="settlement-grid">
+        <view>
+          <text class="settlement-num">+{{daySummary.grossRevenue}}</text>
+          <text class="settlement-label">今日收入</text>
+        </view>
+        <view>
+          <text class="settlement-num cost">-{{daySummary.restockCost}}</text>
+          <text class="settlement-label">临时采购花费</text>
+        </view>
+        <view>
+          <text class="settlement-num">{{daySummary.completedOrders}}</text>
+          <text class="settlement-label">完成订单数</text>
+        </view>
+        <view>
+          <text class="settlement-num">{{daySummary.skippedCustomers}}</text>
+          <text class="settlement-label">跳过顾客数</text>
+        </view>
+        <view>
+          <text class="settlement-num">{{daySummary.maxCombo}}</text>
+          <text class="settlement-label">最高连击</text>
+        </view>
+      </view>
+
+      <view class="section-title-row">
+        <text class="section-title">剩余库存</text>
+      </view>
+      <view class="stock-strip settlement-stock">
+        <block wx:if="{{daySummary.stockList.length}}">
+          <block wx:for="{{daySummary.stockList}}" wx:key="type">
+            <view class="stock-chip has-stock">
+              <image wx:if="{{item.image}}" class="stock-img" src="{{item.image}}" mode="aspectFit" />
+              <text wx:else>{{item.icon}}</text>
+              <text>{{item.label}}</text>
+              <text>x{{item.count}}</text>
+            </view>
+          </block>
+        </block>
+        <view wx:else class="empty-selection">库存已用完</view>
+      </view>
+
+      <view class="make-actions">
+        <view class="clear-btn" bindtap="quitGame">返回首页</view>
+        <view class="make-btn" bindtap="onNextBusinessDay">下一天</view>
+      </view>
     </view>
   </view>
 
   <view wx:if="{{showPauseDialog}}" class="mask" bindtap="closePauseDialog"></view>
   <view wx:if="{{showPauseDialog}}" class="popup">
-    <view class="popup-title">游戏暂停</view>
-    <view class="popup-desc">顾客还在等奶茶，准备继续营业吗？</view>
+    <view class="popup-title">营业暂停</view>
+    <view class="popup-desc">今天还没结束，准备继续吗？</view>
     <view class="popup-actions">
       <view class="popup-btn secondary" bindtap="quitGame">返回首页</view>
-      <view class="popup-btn primary" bindtap="continueGame">继续游戏</view>
+      <view class="popup-btn primary" bindtap="continueGame">继续</view>
     </view>
   </view>
 
